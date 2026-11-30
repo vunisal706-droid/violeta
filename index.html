@@ -156,7 +156,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--color-primary);outl
   background:rgba(255,255,255,.82);color:var(--color-primary-dark);box-shadow:0 4px 10px rgba(0,0,0,.2);
   font-weight:800;user-select:none;-webkit-user-select:none}
 .tc-btn:active{background:var(--color-primary-light);transform:scale(.94)}
-@media (pointer:coarse){.touch-controls{display:flex}}
+@media (pointer:coarse),(any-pointer:coarse){.touch-controls{display:flex}}
+.touch-controls.on{display:flex}.touch-controls.off{display:none}
+.btn-tc{position:absolute;top:60px;right:8px;z-index:5;width:46px;height:46px;border-radius:12px;border:none;background:rgba(255,255,255,.88);font-size:1.25rem;box-shadow:0 3px 8px rgba(0,0,0,.18);cursor:pointer}
 .quiz-modal{position:absolute;inset:0;background:rgba(250,245,255,.96);display:none;align-items:center;
   justify-content:center;padding:14px;z-index:10}
 .quiz-modal.show{display:flex;animation:fadeInUp .25s ease}
@@ -384,6 +386,7 @@ body.font-bigger{font-size:20px}
     </div>
     <button class="btn-exit-game" onclick="exitLevel()">✕ Salir</button>
     <button class="btn-fs" id="btnFullscreen" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+    <button class="btn-tc" id="btnControles" aria-label="Mostrar u ocultar los controles" title="Controles en pantalla">🎮</button>
     <div class="touch-controls" aria-hidden="true">
       <div class="tc-group">
         <button class="tc-btn" id="tcLeft">◀</button>
@@ -2165,6 +2168,28 @@ if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
 
+</script>
+<script>
+/* Pizarra digital: botón 🎮 para mostrar u ocultar los controles en pantalla */
+(function(){
+  var tc=document.querySelector('.touch-controls'),b=document.getElementById('btnControles'),K='iq-controles';
+  function poner(v){tc.classList.toggle('on',v);tc.classList.toggle('off',!v);try{localStorage.setItem(K,v?'1':'0')}catch(e){}}
+  var g=null;try{g=localStorage.getItem(K)}catch(e){}
+  if(g==='1'||(g===null&&navigator.maxTouchPoints>0))poner(true);else if(g==='0')poner(false);
+  window.addEventListener('pointerdown',function(e){if(g===null&&(e.pointerType==='touch'||e.pointerType==='pen'))poner(true)},{passive:true});
+  b.addEventListener('click',function(){g='x';poner(getComputedStyle(tc).display==='none')});
+})();
+/* Aviso de novedades: sale una sola vez en cada dispositivo */
+(function(){
+  var K='iq-novedad',ID='2026-11-30-pizarra';
+  try{if(localStorage.getItem(K)===ID)return;}catch(e){return;}
+  var d=document.createElement('div');d.setAttribute('role','status');
+  d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;width:max-content;max-width:calc(100% - 28px);background:#fff;color:#4a1d6e;border:2px solid #7b3fa8;border-radius:14px;padding:10px 14px;font:14px/1.35 Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 8px 22px rgba(0,0,0,.25)';
+  d.innerHTML='<span><b>Novedad:</b> en la pizarra digital, pulsa 🎮 dentro del juego para ver los controles.</span><button type="button" style="border:0;background:#7b3fa8;color:#fff;font:bold 14px Arial;border-radius:9px;padding:6px 12px;cursor:pointer">Vale</button>';
+  function fuera(){try{localStorage.setItem(K,ID);}catch(e){}d.remove();}
+  d.querySelector('button').onclick=fuera;setTimeout(fuera,9000);
+  document.body.appendChild(d);
+})();
 </script>
 </body>
 </html>
